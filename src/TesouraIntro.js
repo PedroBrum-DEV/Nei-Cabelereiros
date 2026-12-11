@@ -41,7 +41,7 @@ export default function TesouraIntro({ onFim }) {
     );
     tic.start();
     Animated.sequence([
-      Animated.delay(250),
+      Animated.delay(150),
       Animated.timing(p, { toValue: 1, duration: 1700, easing: Easing.inOut(Easing.cubic), useNativeDriver: false }),
     ]).start(() => {
       tic.stop();
@@ -52,7 +52,8 @@ export default function TesouraIntro({ onFim }) {
           Animated.timing(brilho, { toValue: 1, duration: 220, easing: Easing.out(Easing.quad), useNativeDriver: NATIVE }),
           Animated.timing(brilho, { toValue: 0, duration: 380, easing: Easing.inOut(Easing.quad), useNativeDriver: NATIVE }),
         ]),
-      ]).start(() => setTimeout(() => onFim && onFim(), 350));
+      ]).start();
+      setTimeout(() => onFim && onFim(), 280);
     });
     return () => tic.stop();
   }, []);

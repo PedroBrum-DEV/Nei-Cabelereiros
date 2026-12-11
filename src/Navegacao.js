@@ -39,8 +39,13 @@ export function Navegacao({ children }) {
   const pilha = useRef([pagina]);
   const { height, width } = useWindowDimensions();
 
+  const introOpac = useRef(new Animated.Value(1)).current;
   const revelar = () =>
-    Animated.timing(t, { toValue: 2, duration: REVELAR, easing: Easing.inOut(Easing.quad), useNativeDriver: NATIVE }).start(() => {
+    Animated.parallel([
+      // o logo some logo no começo, enquanto as colunas sobem
+      Animated.timing(introOpac, { toValue: 0, duration: 220, easing: Easing.out(Easing.quad), useNativeDriver: NATIVE }),
+      Animated.timing(t, { toValue: 2, duration: 650, easing: Easing.inOut(Easing.quad), useNativeDriver: NATIVE }),
+    ]).start(() => {
       t.setValue(0);
       ocupado.current = false;
       setAbertura(false);
@@ -125,7 +130,7 @@ export function Navegacao({ children }) {
         ))}
       </View>
       )}
-      <Animated.View pointerEvents="none" style={[st.camada, { alignItems: 'center', justifyContent: 'center', opacity: abertura ? 1 : conteudo }, !abertura && { display: 'none' }]}>
+      <Animated.View pointerEvents="none" style={[st.camada, { alignItems: 'center', justifyContent: 'center', opacity: abertura ? introOpac : conteudo }, !abertura && { display: 'none' }]}>
         {abertura ? (
           <TesouraIntro onFim={revelar} />
         ) : (
