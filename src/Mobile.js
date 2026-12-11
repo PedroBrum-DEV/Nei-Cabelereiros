@@ -8,6 +8,11 @@ import { NATIVE, abrir, Reveal, useAgendar } from './shared';
 import { Pagina, useNav } from './Navegacao';
 import { F } from './tema';
 import * as I from './Icones';
+import { FotoTrabalho } from './Galeria';
+import { Textura, TextoGigante, TesouraTraco, PenteTraco, MechasTraco, BrilhoTraco, Flutuante, Faixa } from './Decor';
+
+const SERVICOS_FAIXA = categorias.flatMap((c) => c.itens.map((i) => i[0])).slice(0, 12);
+const ICONE_CABECA = { Serviços: TesouraTraco, Sobre: MechasTraco, Avaliações: BrilhoTraco, Contato: PenteTraco };
 
 /* ---------- toque com "mola" ---------- */
 function Toque({ onPress, style, children, escala = 0.96, ...rest }) {
@@ -37,8 +42,13 @@ function TituloSecao({ titulo, acao, onAcao }) {
 }
 
 function Cabeca({ rotulo, titulo, destaque, texto }) {
+  const Icone = ICONE_CABECA[rotulo] || TesouraTraco;
   return (
     <Reveal style={m.cabeca}>
+      <TextoGigante texto={rotulo} tamanho={110} opacidade={0.07} style={{ right: -20, top: -8 }} />
+      <Flutuante style={{ right: 18, top: 26 }} giro={8}>
+        <Icone size={88} />
+      </Flutuante>
       <Text style={m.cabecaRot}>{rotulo.toUpperCase()}</Text>
       <Text style={m.cabecaTit}>
         {titulo} <Text style={m.em}>{destaque}</Text>
@@ -165,10 +175,15 @@ function MInicio() {
 
   return (
     <Pagina fundo={C.off} conteudoStyle={{ paddingBottom: 150 }}>
+      <Textura opacidade={0.06} />
       <View style={{ paddingHorizontal: 16, paddingTop: 10 }}>
         <Reveal>
           <LinearGradient colors={['#2a2a2a', C.preto]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={m.hero}>
             <View style={m.heroBrilho} />
+            <Textura cor={C.branco} opacidade={0.09} espaco={14} />
+            <Flutuante style={{ right: -6, bottom: 70 }} giro={-12} duracao={6500}>
+              <TesouraTraco size={120} cor="rgba(255,255,255,0.16)" />
+            </Flutuante>
             <View style={m.heroSelo}>
               <I.Tesoura size={14} color={C.madeiraClara} />
               <Text style={m.heroSeloTxt}>CAPÃO REDONDO · ZONA SUL</Text>
@@ -199,6 +214,20 @@ function MInicio() {
             </Toque>
           ))}
         </Reveal>
+      </View>
+
+      <View style={{ marginTop: 26 }}>
+        <Faixa itens={SERVICOS_FAIXA} altura={50} tamanho={19} velocidade={34} />
+      </View>
+
+      <View style={m.secao}>
+        <TituloSecao titulo="Trabalhos do salão" acao="Instagram" onAcao={() => abrir(salao.instagram)} />
+        <Text style={[m.secSub, { marginBottom: 0 }]}>Fotos reais de clientes. Toque para ampliar.</Text>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} decelerationRate="fast" snapToInterval={190} contentContainerStyle={{ paddingHorizontal: 16, gap: 10, paddingTop: 12 }}>
+          {[1, 11, 3, 5, 7, 9, 12, 13, 0, 2].map((i) => (
+            <FotoTrabalho key={i} indice={i} legenda={false} style={{ width: 180, height: 240 }} />
+          ))}
+        </ScrollView>
       </View>
 
       <View style={m.secao}>
@@ -243,6 +272,7 @@ function MServicos() {
   const catAtual = categorias.find((c) => c.id === cat);
   return (
     <Pagina fundo={C.off} conteudoStyle={{ paddingBottom: 150 }}>
+      <Textura opacidade={0.06} />
       <Cabeca rotulo="Serviços" titulo="Serviços e" destaque="preços" texto="Toque em um serviço para já começar o agendamento." />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 20, gap: 8 }} style={{ marginBottom: 14, flexGrow: 0 }}>
         {categorias.map((c) => (
@@ -257,6 +287,14 @@ function MServicos() {
         ))}
       </View>
       <Text style={[m.secSub, { marginTop: 12, fontSize: 12 }]}>Preços ilustrativos para a demonstração.</Text>
+      <View style={{ marginTop: 18 }}>
+        <TituloSecao titulo="Alguns trabalhos" />
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} decelerationRate="fast" snapToInterval={170} contentContainerStyle={{ paddingHorizontal: 16, gap: 10, paddingTop: 12 }}>
+          {[4, 8, 6, 10, 2].map((i) => (
+            <FotoTrabalho key={i} indice={i} legenda={false} style={{ width: 160, height: 210 }} />
+          ))}
+        </ScrollView>
+      </View>
       <Rodape />
     </Pagina>
   );
@@ -272,6 +310,7 @@ function MSobre() {
   ];
   return (
     <Pagina fundo={C.off} conteudoStyle={{ paddingBottom: 150 }}>
+      <Textura opacidade={0.06} />
       <Cabeca rotulo="Sobre" titulo="Uma história de" destaque="25 anos" />
       <Reveal style={{ paddingHorizontal: 20 }}>
         <Text style={m.texto}>
@@ -291,6 +330,11 @@ function MSobre() {
           </View>
         ))}
       </Reveal>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, paddingHorizontal: 16, marginTop: 14 }}>
+        {[0, 2, 13, 6].map((i, k) => (
+          <FotoTrabalho key={i} indice={i} legenda={false} style={{ width: '48.4%', height: k === 0 || k === 3 ? 230 : 190 }} />
+        ))}
+      </View>
       <View style={{ paddingHorizontal: 16, gap: 10, marginTop: 24 }}>
         {itens.map(({ Icone, t, d }, i) => (
           <Reveal key={t} delay={i * 80} style={m.difLinha}>
@@ -332,6 +376,7 @@ function MAvaliacoes() {
   const total = salao.distribuicao.reduce((a, b) => a + b, 0);
   return (
     <Pagina fundo={C.off} conteudoStyle={{ paddingBottom: 150 }}>
+      <Textura opacidade={0.06} />
       <Cabeca rotulo="Avaliações" titulo="Quem vai," destaque="volta" texto="Comentários reais de clientes no Google Maps." />
       <Reveal style={m.resumo}>
         <View style={{ alignItems: 'center', paddingRight: 18, borderRightWidth: 1, borderRightColor: C.linha }}>
@@ -364,6 +409,7 @@ function MAvaliacoes() {
 function MContato() {
   return (
     <Pagina fundo={C.off} conteudoStyle={{ paddingBottom: 150 }}>
+      <Textura opacidade={0.06} />
       <Cabeca rotulo="Contato" titulo="Venha nos" destaque="visitar" />
       <Reveal style={{ paddingHorizontal: 16 }}>
         <View style={m.onde}>
@@ -518,7 +564,7 @@ const m = StyleSheet.create({
   statusPonto: { width: 7, height: 7, borderRadius: 4, backgroundColor: '#2e9b5f' },
   statusTxt: { fontFamily: F.forte, fontSize: 12, color: C.preto },
 
-  cabeca: { paddingHorizontal: 20, paddingTop: 30, paddingBottom: 18 },
+  cabeca: { paddingHorizontal: 20, paddingTop: 30, paddingBottom: 18, overflow: 'hidden' },
   cabecaRot: { fontFamily: F.forte, fontSize: 11, letterSpacing: 2.2, color: C.madeira, marginBottom: 8 },
   cabecaTit: { fontFamily: F.titulo, fontSize: 40, lineHeight: 44, color: C.preto, letterSpacing: -0.8 },
   em: { fontFamily: F.italico, color: C.madeira },

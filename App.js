@@ -10,6 +10,10 @@ import { NATIVE, abrir, AgendarCtx, useAgendar, Reveal } from './src/shared';
 import { Navegacao, Pagina, PAGINAS, useNav } from './src/Navegacao';
 import { fontes, F } from './src/tema';
 import Mobile from './src/Mobile';
+import { VisualizadorFotos, FotoTrabalho, GradeTrabalhos } from './src/Galeria';
+import { Textura, TextoGigante, TesouraTraco, PenteTraco, MechasTraco, BrilhoTraco, Flutuante, Faixa } from './src/Decor';
+
+const SERVICOS_FAIXA = categorias.flatMap((c) => c.itens.map((i) => i[0])).slice(0, 12);
 
 /* ---------- Peças ---------- */
 function Botao({ titulo, onPress, claro, branco, style }) {
@@ -104,10 +108,19 @@ function Cabecalho() {
 }
 
 /* ---------- Cabeça das páginas internas ---------- */
-function CabecaPagina({ numero, rotulo, titulo, destaque, texto }) {
+const ICONES = { tesoura: TesouraTraco, pente: PenteTraco, mechas: MechasTraco, brilho: BrilhoTraco };
+function CabecaPagina({ numero, rotulo, titulo, destaque, texto, icone = 'tesoura' }) {
+  const Icone = ICONES[icone];
   return (
     <View style={s.cabeca}>
-      <View style={s.cabecaBolha} />
+      <Textura />
+      <TextoGigante texto={rotulo} tamanho={240} style={{ right: -30, bottom: -70 }} />
+      <Flutuante style={{ right: '12%', top: 50 }} giro={8}>
+        <Icone size={190} />
+      </Flutuante>
+      <Flutuante style={{ right: '34%', top: 40 }} amplitude={8} duracao={4200} atraso={600}>
+        <BrilhoTraco size={34} />
+      </Flutuante>
       <Wrap>
         <Reveal>
           <View style={s.selo}>
@@ -140,6 +153,17 @@ function Hero() {
   }, []);
   return (
     <View style={s.hero}>
+      <Textura />
+      <TextoGigante texto="Nei" tamanho={430} opacidade={0.06} style={{ left: -24, bottom: -150 }} />
+      <Flutuante style={{ left: '44%', top: 26 }} giro={10}>
+        <TesouraTraco size={120} />
+      </Flutuante>
+      <Flutuante style={{ left: '40%', bottom: 30 }} amplitude={10} duracao={7000} atraso={900}>
+        <PenteTraco size={110} />
+      </Flutuante>
+      <Flutuante style={{ right: 70, bottom: 60 }} amplitude={6} duracao={3800}>
+        <BrilhoTraco size={30} />
+      </Flutuante>
       <Animated.View
         style={[
           s.bolha,
@@ -176,17 +200,18 @@ function Hero() {
             </Text>
           </View>
         </Reveal>
-        <Reveal delay={150} style={[s.cartaoHero, { flex: 0.85, transform: [{ rotate: '1.5deg' }] }]}>
-          <Text style={s.anos}>
-            25<Text style={{ fontSize: 28 }}>+ anos</Text>
-          </Text>
-          <Text style={s.cartaoP}>de história no Parque Maria Helena, pertinho da Estação Capão Redondo.</Text>
-          {['Profissionais para todos os tipos de cabelo', 'Cabelo, unha, sobrancelha e maquiagem', 'Produtos profissionais de qualidade', 'Horários flexíveis'].map((t) => (
-            <View key={t} style={s.li}>
-              <View style={s.ponto} />
-              <Text style={s.liTxt}>{t}</Text>
-            </View>
-          ))}
+        <Reveal delay={150} style={{ flex: 0.85, height: 540 }}>
+          <FotoTrabalho indice={11} legenda={false} raio={20} style={[s.polaroid, { width: '52%', height: 330, right: 0, top: 0, transform: [{ rotate: '5deg' }] }]} />
+          <FotoTrabalho indice={1} legenda={false} raio={20} style={[s.polaroid, { width: '58%', height: 410, left: 0, top: 50, transform: [{ rotate: '-4deg' }] }]} />
+          <FotoTrabalho indice={0} legenda={false} raio={20} style={[s.polaroid, { width: '44%', height: 250, right: '6%', bottom: 0, transform: [{ rotate: '-2deg' }] }]} />
+          <View style={[s.selinho, { left: -18, bottom: 70 }]}>
+            <Text style={s.selinhoN}>25+</Text>
+            <Text style={s.selinhoT}>anos de{'\n'}salão</Text>
+          </View>
+          <View style={[s.selinho, s.selinhoClaro, { right: -10, top: 300 }]}>
+            <Text style={[s.selinhoN, { color: C.preto, fontSize: 26 }]}>★ {salao.nota}</Text>
+            <Text style={[s.selinhoT, { color: C.cinza }]}>{salao.avaliacoes} avaliações</Text>
+          </View>
         </Reveal>
       </Wrap>
     </View>
@@ -374,6 +399,13 @@ function Chamada() {
       <Wrap>
         <Reveal>
           <LinearGradient colors={[C.grafite, C.madeiraEscura]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.cta}>
+            <Textura cor={C.branco} opacidade={0.08} />
+            <Flutuante style={{ left: 50, top: 30 }} giro={-10}>
+              <TesouraTraco size={150} cor="rgba(255,255,255,0.22)" />
+            </Flutuante>
+            <Flutuante style={{ right: 60, bottom: 20 }} duracao={7000} atraso={500}>
+              <PenteTraco size={140} cor="rgba(255,255,255,0.18)" />
+            </Flutuante>
             <Text style={[s.h2, { color: C.branco, textAlign: 'center' }]}>
               Bora renovar o <Text style={{ fontFamily: F.italico }}>visual?</Text>
             </Text>
@@ -431,7 +463,11 @@ function PaginaInicio() {
   return (
     <Pagina>
       <Hero />
+      <Faixa itens={SERVICOS_FAIXA} />
       <View style={s.secao}>
+        <Flutuante style={{ right: '6%', top: 40 }} giro={-6} duracao={7000}>
+          <MechasTraco size={170} />
+        </Flutuante>
         <Wrap>
           <Titulo titulo="Conheça o salão" texto="Cada parte do site é uma página: escolha por onde começar." />
           <View style={{ flexDirection: 'row', gap: 20 }}>
@@ -441,7 +477,20 @@ function PaginaInicio() {
           </View>
         </Wrap>
       </View>
-      <View style={[s.secao, { paddingTop: 0 }]}>
+      <View style={[s.secao, { backgroundColor: C.off }]}>
+        <Textura />
+        <Wrap>
+          <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: 34 }}>
+            <Titulo titulo="Trabalhos do salão" texto="Fotos reais de clientes do Nei. Clique para ampliar." />
+            <View style={{ marginBottom: 40 }}>
+              <Botao titulo="Ver mais no Instagram" claro onPress={() => abrir(salao.instagram)} />
+            </View>
+          </View>
+          <GradeTrabalhos indices={[3, 5, 7, 9, 10, 12, 13, 2]} colunas={4} altura={300} />
+        </Wrap>
+      </View>
+      <View style={[s.secao]}>
+        <TextoGigante texto="25 anos" tamanho={200} opacidade={0.05} style={{ left: '8%', top: -60 }} />
         <Wrap style={{ flexDirection: 'row', gap: 20, alignItems: 'stretch' }}>
           <CartaoDepo d={depoimentos[0]} style={{ flex: 1.4 }} />
           <CartaoDepo d={depoimentos[1]} delay={120} style={{ flex: 1 }} />
@@ -456,8 +505,15 @@ function PaginaInicio() {
 function PaginaServicos() {
   return (
     <Pagina>
-      <CabecaPagina numero="01" rotulo="Serviços" titulo="Serviços e" destaque="preços" texto="Escolha a categoria e veja os valores de referência. O valor final depende do comprimento e do volume do cabelo." />
+      <CabecaPagina numero="01" rotulo="Serviços" titulo="Serviços e" destaque="preços" icone="tesoura" texto="Escolha a categoria e veja os valores de referência. O valor final depende do comprimento e do volume do cabelo." />
+      <Faixa itens={SERVICOS_FAIXA} />
       <ListaServicos />
+      <View style={[s.secao, { paddingTop: 10 }]}>
+        <Wrap>
+          <Titulo titulo="Alguns trabalhos" texto="Resultados reais feitos no salão." />
+          <GradeTrabalhos indices={[4, 8, 6, 10]} colunas={4} altura={280} />
+        </Wrap>
+      </View>
       <Chamada />
       <Rodape />
     </Pagina>
@@ -468,7 +524,7 @@ function PaginaSobre() {
   const { ir } = useNav();
   return (
     <Pagina>
-      <CabecaPagina numero="02" rotulo="Sobre" titulo="Uma história de" destaque="mais de 25 anos" texto="No Parque Maria Helena, pertinho da Estação Capão Redondo, o Nei cuida do cabelo de famílias inteiras da Zona Sul." />
+      <CabecaPagina numero="02" rotulo="Sobre" titulo="Uma história de" destaque="mais de 25 anos" icone="mechas" texto="No Parque Maria Helena, pertinho da Estação Capão Redondo, o Nei cuida do cabelo de famílias inteiras da Zona Sul." />
       <View style={s.secao}>
         <Wrap style={{ flexDirection: 'row', gap: 64, alignItems: 'center' }}>
           <Reveal style={{ flex: 1.1, gap: 18 }}>
@@ -498,6 +554,11 @@ function PaginaSobre() {
           </Reveal>
         </Wrap>
       </View>
+      <View style={[s.secao, { paddingTop: 0 }]}>
+        <Wrap>
+          <GradeTrabalhos indices={[0, 2, 13]} colunas={3} altura={380} />
+        </Wrap>
+      </View>
       <Diferenciais />
       <View style={{ height: 80 }} />
       <Chamada />
@@ -509,7 +570,7 @@ function PaginaSobre() {
 function PaginaAvaliacoes() {
   return (
     <Pagina>
-      <CabecaPagina numero="03" rotulo="Avaliações" titulo="Quem vai," destaque="volta" texto="Comentários reais deixados por clientes no Google Maps, com a nota e a distribuição das avaliações." />
+      <CabecaPagina numero="03" rotulo="Avaliações" titulo="Quem vai," destaque="volta" icone="brilho" texto="Comentários reais deixados por clientes no Google Maps, com a nota e a distribuição das avaliações." />
       <View style={s.secao}>
         <Wrap>
           <ResumoNotas />
@@ -532,7 +593,7 @@ function PaginaAvaliacoes() {
 function PaginaContato() {
   return (
     <Pagina>
-      <CabecaPagina numero="04" rotulo="Contato" titulo="Venha nos" destaque="visitar" texto={salao.referencia + '. Ligue para confirmar o horário ou agende pelo site.'} />
+      <CabecaPagina numero="04" rotulo="Contato" titulo="Venha nos" destaque="visitar" icone="pente" texto={salao.referencia + '. Ligue para confirmar o horário ou agende pelo site.'} />
       <View style={s.secao}>
         <Wrap style={{ flexDirection: 'row', gap: 40 }}>
           <Reveal style={{ flex: 0.8, gap: 26 }}>
@@ -608,7 +669,7 @@ export default function App() {
     <AgendarCtx.Provider value={agendar}>
       <StatusBar style="dark" />
       <Navegacao>
-        {largo ? <Desktop /> : <Mobile />}
+        <VisualizadorFotos>{largo ? <Desktop /> : <Mobile />}</VisualizadorFotos>
         <Agendamento aberto={agendando} fechar={() => setAgendando(false)} servicoInicial={servicoInicial} />
       </Navegacao>
     </AgendarCtx.Provider>
@@ -653,6 +714,11 @@ const s = StyleSheet.create({
   cabecaBolha: { position: 'absolute', right: -120, bottom: -260, width: 520, height: 520, borderRadius: 260, borderWidth: 70, borderColor: C.madeiraClara, opacity: 0.16 },
   cabecaTitulo: { fontFamily: F.titulo, fontSize: 72, lineHeight: 78, color: C.preto, letterSpacing: -1.5, marginBottom: 18, maxWidth: 900 },
 
+  polaroid: { position: 'absolute', borderWidth: 6, borderColor: C.branco, shadowColor: '#000', shadowOpacity: 0.18, shadowRadius: 30, shadowOffset: { width: 0, height: 18 }, elevation: 8 },
+  selinho: { position: 'absolute', zIndex: 5, backgroundColor: C.preto, borderRadius: 18, paddingVertical: 14, paddingHorizontal: 18, flexDirection: 'row', alignItems: 'center', gap: 10, shadowColor: '#000', shadowOpacity: 0.2, shadowRadius: 20, shadowOffset: { width: 0, height: 10 } },
+  selinhoClaro: { backgroundColor: C.branco, flexDirection: 'column', alignItems: 'flex-start', gap: 2 },
+  selinhoN: { fontFamily: F.titulo, fontSize: 36, color: C.branco },
+  selinhoT: { fontFamily: F.medio, fontSize: 12.5, lineHeight: 16, color: '#cfcfcf' },
   cartaoHero: { backgroundColor: C.preto, borderRadius: 26, padding: 36, shadowColor: '#000', shadowOpacity: 0.18, shadowRadius: 40, shadowOffset: { width: 0, height: 24 }, elevation: 10 },
   anos: { fontFamily: F.titulo, fontSize: 86, lineHeight: 92, color: C.madeiraClara },
   cartaoP: { fontFamily: F.texto, fontSize: 15, color: '#cfcfcf', marginTop: 6, marginBottom: 22, lineHeight: 23 },
@@ -660,7 +726,7 @@ const s = StyleSheet.create({
   ponto: { width: 7, height: 7, borderRadius: 4, backgroundColor: C.madeiraClara },
   liTxt: { fontFamily: F.texto, color: C.branco, fontSize: 15 },
 
-  secao: { paddingVertical: 80 },
+  secao: { paddingVertical: 80, overflow: 'hidden' },
   titulo: { maxWidth: 640, marginBottom: 40 },
 
   cartaoLink: { borderWidth: 1, borderColor: C.linha, borderRadius: 20, padding: 30, gap: 10, height: '100%', backgroundColor: C.branco },
@@ -709,7 +775,7 @@ const s = StyleSheet.create({
   mapaCard: { borderRadius: 18, borderWidth: 1, borderColor: C.linha, overflow: 'hidden', backgroundColor: C.branco },
   mapaRodape: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 16, padding: 18 },
 
-  cta: { borderRadius: 30, paddingVertical: 64, paddingHorizontal: 28, alignItems: 'center' },
+  cta: { borderRadius: 30, paddingVertical: 64, paddingHorizontal: 28, alignItems: 'center', overflow: 'hidden' },
 
   rodape: { backgroundColor: C.preto, paddingTop: 56, paddingBottom: 32 },
   rodapeRot: { fontFamily: F.forte, fontSize: 11.5, letterSpacing: 2, color: C.madeiraClara, marginBottom: 4 },
