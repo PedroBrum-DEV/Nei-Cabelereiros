@@ -49,21 +49,31 @@ export function Navegacao({ children }) {
   // abertura do site: a cortina começa fechada, a tesoura corta o nome e só então a cortina sobe
   // (a TesouraIntro chama revelar() quando termina)
 
+  // troca de página discreta: a página atual some rápido e a nova aparece com um leve fade
+  const fade = useRef(new Animated.Value(1)).current;
   const ir = useCallback((id, { historico = true } = {}) => {
     if (id === atual.current || ocupado.current) return;
     ocupado.current = true;
-    setDestino(id);
-    t.setValue(0);
-    Animated.timing(t, { toValue: 1, duration: COBRIR, easing: Easing.inOut(Easing.quad), useNativeDriver: NATIVE }).start(() => {
+    Animated.timing(fade, { toValue: 0, duration: 150, easing: Easing.out(Easing.quad), useNativeDriver: NATIVE }).start(() => {
       atual.current = id;
       setPagina(id);
+      setDestino(id);
       if (historico) {
         pilha.current.push(id);
         if (WEB) window.history.pushState(null, '', id === 'inicio' ? '#/' : `#/${id}`);
       }
-      setTimeout(revelar, 160);
+      Animated.timing(fade, { toValue: 1, duration: 280, easing: Easing.out(Easing.cubic), useNativeDriver: NATIVE }).start(() => {
+        ocupado.current = false;
+      });
     });
   }, []);
+
+  // nome da página na aba do navegador
+  useEffect(() => {
+    if (!WEB || typeof document === 'undefined') return;
+    const t = PAGINAS.find((p) => p.id === pagina)?.titulo;
+    document.title = pagina === 'inicio' ? 'Nei Cabeleireiros · Capão Redondo' : `${t} · Nei Cabeleireiros`;
+  }, [pagina]);
 
   // voltar do navegador (web) e botão voltar do Android
   useEffect(() => {
@@ -103,8 +113,9 @@ export function Navegacao({ children }) {
   const titulo = PAGINAS.find((p) => p.id === destino)?.titulo;
 
   return (
-    <NavCtx.Provider value={{ pagina, ir }}>
+    <NavCtx.Provider value={{ pagina, ir, fade }}>
       {children}
+      {abertura && (
       <View pointerEvents="none" style={[st.camada, { flexDirection: 'row' }]}>
         {colunas.map((y, i) => (
           <Animated.View
@@ -113,7 +124,8 @@ export function Navegacao({ children }) {
           />
         ))}
       </View>
-      <Animated.View pointerEvents="none" style={[st.camada, { alignItems: 'center', justifyContent: 'center', opacity: abertura ? 1 : conteudo }]}>
+      )}
+      <Animated.View pointerEvents="none" style={[st.camada, { alignItems: 'center', justifyContent: 'center', opacity: abertura ? 1 : conteudo }, !abertura && { display: 'none' }]}>
         {abertura ? (
           <TesouraIntro onFim={revelar} />
         ) : (
@@ -134,11 +146,11 @@ export function Pagina({ children, fundo = C.branco, conteudoStyle }) {
   const ctx = useRef({
     adicionar: (f) => ouvintes.current.add(f),
     remover: (f) => ouvintes.current.delete(f),
-    atraso: 700, // espera a cortina sair antes de animar os blocos
+    atraso: 120,
   }).current;
   const entra = useRef(new Animated.Value(0)).current;
   useEffect(() => {
-    Animated.timing(entra, { toValue: 1, duration: 800, delay: 260, easing: Easing.out(Easing.cubic), useNativeDriver: NATIVE }).start();
+    Animated.timing(entra, { toValue: 1, duration: 420, easing: Easing.out(Easing.cubic), useNativeDriver: NATIVE }).start();
   }, []);
   return (
     <RevealCtx.Provider value={ctx}>
@@ -146,11 +158,7 @@ export function Pagina({ children, fundo = C.branco, conteudoStyle }) {
         style={{
           flex: 1,
           backgroundColor: fundo,
-          opacity: entra.interpolate({ inputRange: [0, 1], outputRange: [0.4, 1] }),
-          transform: [
-            { translateY: entra.interpolate({ inputRange: [0, 1], outputRange: [60, 0] }) },
-            { scale: entra.interpolate({ inputRange: [0, 1], outputRange: [0.985, 1] }) },
-          ],
+          transform: [{ translateY: entra.interpolate({ inputRange: [0, 1], outputRange: [12, 0] }) }],
         }}
       >
         <ScrollView

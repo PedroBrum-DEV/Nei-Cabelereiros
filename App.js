@@ -639,14 +639,14 @@ function PaginaContato() {
 const TELAS = { inicio: PaginaInicio, servicos: PaginaServicos, sobre: PaginaSobre, avaliacoes: PaginaAvaliacoes, contato: PaginaContato };
 
 function Desktop() {
-  const { pagina } = useNav();
+  const { pagina, fade } = useNav();
   const Tela = TELAS[pagina];
   return (
     <View style={{ flex: 1, backgroundColor: C.branco }}>
       <Cabecalho />
-      <View style={{ flex: 1, overflow: 'hidden' }}>
+      <Animated.View style={{ flex: 1, overflow: 'hidden', opacity: fade }}>
         <Tela key={pagina} />
-      </View>
+      </Animated.View>
     </View>
   );
 }
