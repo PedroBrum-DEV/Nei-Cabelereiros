@@ -131,5 +131,5 @@ export const agenda = {
   },
   intervalo: 30, // minutos entre horários
   antecedenciaMin: 60, // não deixa marcar com menos de 1h de antecedência
-  diasAFrente: 14, // quantos dias aparecem para escolha
+  diasAFrente: 30, // até quantos dias à frente o calendário deixa marcar
 };

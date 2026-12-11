@@ -25,8 +25,8 @@ function lerEndereco() {
   return PAGINAS.some((p) => p.id === id) ? id : 'inicio';
 }
 
-const COBRIR = 460;
-const REVELAR = 620;
+const COBRIR = 620;
+const REVELAR = 780;
 
 export function Navegacao({ children }) {
   const [pagina, setPagina] = useState(lerEndereco);
@@ -37,10 +37,10 @@ export function Navegacao({ children }) {
   const atual = useRef(pagina);
   const ocupado = useRef(true);
   const pilha = useRef([pagina]);
-  const { height } = useWindowDimensions();
+  const { height, width } = useWindowDimensions();
 
   const revelar = () =>
-    Animated.timing(t, { toValue: 2, duration: REVELAR, easing: Easing.inOut(Easing.cubic), useNativeDriver: NATIVE }).start(() => {
+    Animated.timing(t, { toValue: 2, duration: REVELAR, easing: Easing.inOut(Easing.quad), useNativeDriver: NATIVE }).start(() => {
       t.setValue(0);
       ocupado.current = false;
       setAbertura(false);
@@ -54,7 +54,7 @@ export function Navegacao({ children }) {
     ocupado.current = true;
     setDestino(id);
     t.setValue(0);
-    Animated.timing(t, { toValue: 1, duration: COBRIR, easing: Easing.inOut(Easing.cubic), useNativeDriver: NATIVE }).start(() => {
+    Animated.timing(t, { toValue: 1, duration: COBRIR, easing: Easing.inOut(Easing.quad), useNativeDriver: NATIVE }).start(() => {
       atual.current = id;
       setPagina(id);
       if (historico) {
@@ -81,26 +81,47 @@ export function Navegacao({ children }) {
     return () => sub.remove();
   }, [ir]);
 
+  // Transição em escada: colunas pretas sobem uma após a outra, cobrem a tela e saem por cima
   const H = height + 40;
-  const camadaMadeira = t.interpolate({ inputRange: [0, 0.7, 1, 1.35, 2], outputRange: [H, 0, 0, 0, -H] });
-  const camadaPreta = t.interpolate({ inputRange: [0, 0.3, 1, 1.65, 2], outputRange: [H, H, 0, -H, -H] });
-  const texto = t.interpolate({ inputRange: [0.3, 1, 1.65], outputRange: [80, 0, -80], extrapolate: 'clamp' });
-  const linha = t.interpolate({ inputRange: [0.5, 1, 1.4], outputRange: [0, 1, 0], extrapolate: 'clamp' });
+  const N = width < 700 ? 4 : 6;
+  const d = 0.09; // atraso entre colunas (fração de cada fase)
+  const w = 1 - (N - 1) * d; // duração de cada coluna dentro da fase
+  const colunas = Array.from({ length: N }, (_, i) => {
+    const pts = [
+      [0, H],
+      [i * d, H],
+      [i * d + w, 0],
+      [1 + i * d, 0],
+      [1 + i * d + w, -H],
+      [2, -H],
+    ].filter((p, k, arr) => k === 0 || p[0] > arr[k - 1][0] + 1e-6);
+    return t.interpolate({ inputRange: pts.map((p) => p[0]), outputRange: pts.map((p) => p[1]) });
+  });
+  const conteudo = t.interpolate({ inputRange: [0.7, 1, 1.18], outputRange: [0, 1, 0], extrapolate: 'clamp' });
+  const subida = t.interpolate({ inputRange: [0.7, 1, 1.3], outputRange: [30, 0, -30], extrapolate: 'clamp' });
+  const linha = t.interpolate({ inputRange: [0.8, 1], outputRange: [0, 1], extrapolate: 'clamp' });
   const titulo = PAGINAS.find((p) => p.id === destino)?.titulo;
 
   return (
     <NavCtx.Provider value={{ pagina, ir }}>
       {children}
-      <Animated.View pointerEvents="none" style={[st.camada, { backgroundColor: C.madeira, transform: [{ translateY: camadaMadeira }] }]} />
-      <Animated.View pointerEvents="none" style={[st.camada, st.preta, { transform: [{ translateY: camadaPreta }] }]}>
+      <View pointerEvents="none" style={[st.camada, { flexDirection: 'row' }]}>
+        {colunas.map((y, i) => (
+          <Animated.View
+            key={i}
+            style={{ flex: 1, marginRight: -1, backgroundColor: i % 2 ? '#161616' : C.preto, transform: [{ translateY: y }] }}
+          />
+        ))}
+      </View>
+      <Animated.View pointerEvents="none" style={[st.camada, { alignItems: 'center', justifyContent: 'center', opacity: abertura ? 1 : conteudo }]}>
         {abertura ? (
           <TesouraIntro onFim={revelar} />
         ) : (
-        <Animated.View style={{ alignItems: 'center', transform: [{ translateY: texto }] }}>
-          <Image source={require('../assets/logo-branco.png')} style={{ height: 70, width: 70 * 2.75 }} resizeMode="contain" />
-          <Animated.View style={[st.linha, { transform: [{ scaleX: linha }] }]} />
-          <Text style={st.titulo}>{titulo}</Text>
-        </Animated.View>
+          <Animated.View style={{ alignItems: 'center', transform: [{ translateY: subida }] }}>
+            <Image source={require('../assets/logo-branco.png')} style={{ height: 64, width: 64 * 2.75 }} resizeMode="contain" />
+            <Animated.View style={[st.linha, { transform: [{ scaleX: linha }] }]} />
+            <Text style={st.titulo}>{titulo}</Text>
+          </Animated.View>
         )}
       </Animated.View>
     </NavCtx.Provider>

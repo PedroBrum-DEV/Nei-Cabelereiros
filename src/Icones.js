@@ -100,3 +100,24 @@ export const Fechar = ({ size = 22, color = '#141414' }) => (
     <Path d="M6 6l12 12M18 6 6 18" />
   </Svg>
 );
+export const Pessoa = ({ size = 22, color = '#141414' }) => (
+  <Svg {...base(size, color)}>
+    <Circle cx="12" cy="8" r="4" />
+    <Path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" />
+  </Svg>
+);
+export const SetaEsq = ({ size = 18, color = '#141414' }) => (
+  <Svg {...base(size, color)}>
+    <Path d="M15 5l-7 7 7 7" />
+  </Svg>
+);
+export const SetaDir = ({ size = 18, color = '#141414' }) => (
+  <Svg {...base(size, color)}>
+    <Path d="M9 5l7 7-7 7" />
+  </Svg>
+);
+export const Check = ({ size = 18, color = '#141414' }) => (
+  <Svg {...base(size, color)}>
+    <Path d="M5 12.5l4.5 4.5L19 7.5" />
+  </Svg>
+);
