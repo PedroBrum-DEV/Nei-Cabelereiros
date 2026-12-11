@@ -11,6 +11,7 @@ import { Navegacao, Pagina, PAGINAS, useNav } from './src/Navegacao';
 import { fontes, F } from './src/tema';
 import Mobile from './src/Mobile';
 import { VisualizadorFotos, FotoTrabalho, GradeTrabalhos } from './src/Galeria';
+import { TutorialProvider, BotaoAjuda } from './src/Tutorial';
 import { Textura, TextoGigante, TesouraTraco, PenteTraco, MechasTraco, BrilhoTraco, Flutuante, Faixa } from './src/Decor';
 
 const SERVICOS_FAIXA = categorias.flatMap((c) => c.itens.map((i) => i[0])).slice(0, 12);
@@ -101,7 +102,10 @@ function Cabecalho() {
             <ItemMenu key={p.id} {...p} ativo={pagina === p.id} />
           ))}
         </View>
-        <Botao titulo="Agendar horário" onPress={() => agendar()} style={{ paddingVertical: 12, paddingHorizontal: 22 }} />
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+          <BotaoAjuda comTexto />
+          <Botao titulo="Agendar horário" onPress={() => agendar()} style={{ paddingVertical: 12, paddingHorizontal: 22 }} />
+        </View>
       </Wrap>
     </View>
   );
@@ -669,7 +673,9 @@ export default function App() {
     <AgendarCtx.Provider value={agendar}>
       <StatusBar style="dark" />
       <Navegacao>
-        <VisualizadorFotos>{largo ? <Desktop /> : <Mobile />}</VisualizadorFotos>
+        <VisualizadorFotos>
+          <TutorialProvider>{largo ? <Desktop /> : <Mobile />}</TutorialProvider>
+        </VisualizadorFotos>
         <Agendamento aberto={agendando} fechar={() => setAgendando(false)} servicoInicial={servicoInicial} />
       </Navegacao>
     </AgendarCtx.Provider>

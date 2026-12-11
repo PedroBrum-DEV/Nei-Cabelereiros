@@ -824,7 +824,7 @@ const ag = StyleSheet.create({
   rotulo: { fontFamily: F.forte, fontSize: 13, color: C.preto, marginBottom: 7 },
   campo: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1.5, borderColor: C.linha, borderRadius: 16, paddingHorizontal: 14, minHeight: 52, backgroundColor: C.off },
   campoFoco: { borderColor: C.preto, backgroundColor: C.branco },
-  input: { flex: 1, fontFamily: F.medio, fontSize: 15, color: C.preto, paddingVertical: 12 },
+  input: { flex: 1, fontFamily: F.medio, fontSize: 16, color: C.preto, paddingVertical: 12 },
   erro: { fontFamily: F.medio, fontSize: 12.5, color: '#c0392b', marginTop: 5 },
   aviso: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 4 },
   avisoTxt: { fontFamily: F.texto, fontSize: 13, color: C.cinza, lineHeight: 19 },

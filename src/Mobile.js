@@ -1,6 +1,6 @@
 // Layout de celular: limpo, com bastante respiro, uma ideia por bloco.
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, Image, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { salao, depoimentos, linkAvaliacoes, categorias, cores as C } from './data';
 import MapaGoogle from './MapaGoogle';
@@ -9,6 +9,7 @@ import { Pagina, PAGINAS, useNav } from './Navegacao';
 import { F } from './tema';
 import * as I from './Icones';
 import { FotoTrabalho, trabalhos, useVerFoto } from './Galeria';
+import { BotaoAjuda } from './Tutorial';
 
 const ASPECTO_LOGO = 2.75;
 
@@ -125,14 +126,17 @@ function MInicio() {
   const { ir } = useNav();
   const ver = useVerFoto();
   const populares = [categorias[0].itens[0], categorias[1].itens[2], categorias[0].itens[3]];
+  const { width } = useWindowDimensions();
+  const larguraHero = Math.min(width - 32, 520);
+  const alturaHero = Math.round(larguraHero * 1.22); // mesma proporção da foto: aparece inteira, sem zoom
 
   return (
     <Pagina conteudoStyle={{ paddingBottom: 140 }}>
       {/* Destaque com foto */}
       <Reveal style={{ paddingHorizontal: 16, paddingTop: 12 }}>
-        <View style={m.hero}>
-          <Image source={trabalhos[11].foto} style={StyleSheet.absoluteFill} resizeMode="cover" />
-          <LinearGradient colors={['rgba(0,0,0,0.05)', 'rgba(0,0,0,0.25)', 'rgba(0,0,0,0.82)']} locations={[0, 0.4, 1]} style={StyleSheet.absoluteFill} />
+        <View style={[m.hero, { height: alturaHero }]}>
+          <Image source={trabalhos[1].foto} style={{ position: 'absolute', top: 0, left: 0, width: larguraHero, height: alturaHero }} resizeMode="cover" />
+          <LinearGradient colors={['rgba(0,0,0,0)', 'rgba(0,0,0,0.1)', 'rgba(0,0,0,0.85)']} locations={[0, 0.45, 1]} style={StyleSheet.absoluteFill} />
           <View style={m.heroSelo}>
             <Estrelas size={11} />
             <Text style={m.heroSeloTxt}>
@@ -407,13 +411,16 @@ function Topo() {
       <Pressable onPress={() => ir('inicio')} accessibilityLabel="Nei Cabeleireiros, ir para o início">
         <Image source={require('../assets/logo-preto.png')} style={{ height: 40, width: 40 * ASPECTO_LOGO }} resizeMode="contain" />
       </Pressable>
-      <Animated.View
-        style={[m.paginaPill, { opacity: a, transform: [{ translateY: a.interpolate({ inputRange: [0, 1], outputRange: [6, 0] }) }] }]}
-        accessibilityLabel={`Página atual: ${mostrado}`}
-      >
-        <View style={m.paginaPonto} />
-        <Text style={m.paginaTxt}>{mostrado}</Text>
-      </Animated.View>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+        <Animated.View
+          style={[m.paginaPill, { opacity: a, transform: [{ translateY: a.interpolate({ inputRange: [0, 1], outputRange: [6, 0] }) }] }]}
+          accessibilityLabel={`Página atual: ${mostrado}`}
+        >
+          <View style={m.paginaPonto} />
+          <Text style={m.paginaTxt}>{mostrado}</Text>
+        </Animated.View>
+        <BotaoAjuda />
+      </View>
     </View>
   );
 }
@@ -442,6 +449,7 @@ const m = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 20,
     paddingVertical: 10,
+    paddingTop: Platform.OS === 'web' ? 'calc(10px + env(safe-area-inset-top))' : 10,
     backgroundColor: C.branco,
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: '#e2e2e2',
@@ -456,7 +464,7 @@ const m = StyleSheet.create({
   cabecaTit: { fontFamily: F.titulo, fontSize: 32, lineHeight: 37, color: C.preto, letterSpacing: -0.6 },
   cabecaTxt: { fontFamily: F.texto, fontSize: 15, lineHeight: 23, color: C.cinza, marginTop: 10 },
 
-  hero: { height: 460, borderRadius: 26, overflow: 'hidden', padding: 22, backgroundColor: '#ddd' },
+  hero: { borderRadius: 26, overflow: 'hidden', padding: 22, backgroundColor: '#ddd' },
   heroSelo: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 7, backgroundColor: 'rgba(255,255,255,0.92)', borderRadius: 999, paddingVertical: 7, paddingHorizontal: 12 },
   heroSeloTxt: { fontFamily: F.forte, fontSize: 12, color: C.preto },
   heroTitulo: { fontFamily: F.titulo, fontSize: 32, lineHeight: 37, color: C.branco, letterSpacing: -0.5 },
@@ -530,7 +538,7 @@ const m = StyleSheet.create({
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: '#dcdcdc',
     paddingTop: 6,
-    paddingBottom: 14,
+    paddingBottom: Platform.OS === 'web' ? 'calc(10px + env(safe-area-inset-bottom))' : 14,
     paddingHorizontal: 6,
   },
   abaSlot: { flex: 1, alignItems: 'center', justifyContent: 'center', height: 54, gap: 4 },

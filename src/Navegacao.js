@@ -113,7 +113,7 @@ export function Navegacao({ children }) {
   const titulo = PAGINAS.find((p) => p.id === destino)?.titulo;
 
   return (
-    <NavCtx.Provider value={{ pagina, ir, fade }}>
+    <NavCtx.Provider value={{ pagina, ir, fade, abertura }}>
       {children}
       {abertura && (
       <View pointerEvents="none" style={[st.camada, { flexDirection: 'row' }]}>
